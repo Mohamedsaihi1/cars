@@ -38,7 +38,17 @@ const startServer = async () => {
     console.log("Database tables synchronized.");
     await seedIfEmpty();
     await seedUsersIfEmpty();
-    app.listen(port, () => {
+    // Express 5 passes listen errors (e.g. port already in use) to this callback.
+    app.listen(port, (error) => {
+      if (error) {
+        console.error(
+          error.code === "EADDRINUSE"
+            ? `Port ${port} is already in use. Stop the other server or change PORT in .env.`
+            : `Unable to start server: ${error.message}`,
+        );
+        process.exitCode = 1;
+        return;
+      }
       console.log(`Server is listening on port ${port}`);
     });
   } catch (error) {

@@ -10,14 +10,6 @@ const ERRORS = {
   "Password must be at least 6 characters": "Le mot de passe doit contenir au moins 6 caractères.",
 };
 
-// Demo accounts created by the server's seed (same password for all).
-const DEMO = [
-  { name: "Sami", email: "sami@garage.tn", role: "Admin" },
-  { name: "Amira", email: "amira@garage.tn", role: "Vendeuse" },
-  { name: "Youssef", email: "youssef@garage.tn", role: "Vendeur" },
-];
-const DEMO_PASSWORD = "password123";
-
 // Used for both /login and /register.
 function AuthPage({ mode }) {
   const isRegister = mode === "register";
@@ -110,25 +102,6 @@ function AuthPage({ mode }) {
             </button>
           </form>
 
-          {!isRegister && (
-            <div className="auth-demo">
-              <p className="muted">Comptes de démonstration · mot de passe <code>{DEMO_PASSWORD}</code></p>
-              <div className="auth-demo-list">
-                {DEMO.map((account) => (
-                  <button
-                    type="button"
-                    key={account.email}
-                    className="auth-demo-btn"
-                    disabled={sending}
-                    onClick={() => submit(account.email, DEMO_PASSWORD)}
-                  >
-                    <span className="auth-avatar">{account.name.charAt(0)}</span>
-                    <span><b>{account.name}</b><small>{account.role}</small></span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </section>
       </div>
     </div>
