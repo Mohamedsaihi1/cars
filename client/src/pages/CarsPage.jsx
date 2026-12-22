@@ -3,8 +3,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
 import CarCard from "../components/CarCard.jsx";
 import Message from "../components/Message.jsx";
+import { useAuth } from "../auth.jsx";
 
 function CarsPage() {
+  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const search = params.get("search") || "";
   const brandId = params.get("brandId") || "";
@@ -57,7 +59,7 @@ function CarsPage() {
           <p className="eyebrow">CATALOGUE</p>
           <h1>Toutes nos voitures</h1>
         </div>
-        <Link to="/cars/new" className="btn btn-primary">+ Ajouter</Link>
+        {user && <Link to="/cars/new" className="btn btn-primary">+ Ajouter</Link>}
       </div>
 
       <div className="filters">

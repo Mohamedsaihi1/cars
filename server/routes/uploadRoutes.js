@@ -2,6 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import path from "node:path";
 import { uploadImage } from "../controller/uploadController.js";
+import { requireAuth } from "../middleware/auth.js";
 
 const storage = multer.diskStorage({
   destination: "uploads",
@@ -22,7 +23,7 @@ const upload = multer({
 
 const router = Router();
 
-router.post("/", (request, response, next) => {
+router.post("/", requireAuth, (request, response, next) => {
   upload.single("image")(request, response, (error) => {
     if (error) return response.status(400).json({ message: error.message });
     next();

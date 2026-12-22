@@ -1,4 +1,5 @@
-import { Brand, Car } from "./models/index.js";
+import bcrypt from "bcrypt";
+import { Brand, Car, User } from "./models/index.js";
 
 const brands = [
   { name: "Volkswagen", country: "Allemagne" },
@@ -61,4 +62,30 @@ export const seedIfEmpty = async () => {
     await Car.create({ ...car, brandId: byName[brand] });
   }
   console.log(`Seeded ${brands.length} brands and ${cars.length} cars.`);
+};
+
+// Demo accounts. Same password for all three, for testing only.
+export const DEMO_PASSWORD = "password123";
+const demoUsers = [
+  { name: "Sami", email: "sami@garage.tn", role: "admin" },
+  { name: "Amira", email: "amira@garage.tn" },
+  { name: "Youssef", email: "youssef@garage.tn" },
+];
+
+// Creates the 3 demo users when there are no users yet,
+// and shares the cars that have no owner between them (car 1 → Sami, car 2 → Amira, …).
+export const seedUsersIfEmpty = async () => {
+  if ((await User.count()) > 0) return;
+
+  const hash = await bcrypt.hash(DEMO_PASSWORD, Number(process.env.BCRYPT_SALT_ROUNDS) || 10);
+  const users = [];
+  for (const data of demoUsers) {
+    users.push(await User.create({ ...data, password: hash }));
+  }
+
+  const orphans = await Car.findAll({ where: { userId: null }, order: [["id", "ASC"]] });
+  for (const [index, car] of orphans.entries()) {
+    await car.update({ userId: users[index % users.length].id });
+  }
+  console.log(`Seeded ${users.length} demo users and gave them ${orphans.length} cars.`);
 };

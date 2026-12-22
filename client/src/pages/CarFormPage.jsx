@@ -3,12 +3,14 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import CarForm from "../components/CarForm.jsx";
 import Message from "../components/Message.jsx";
+import { useAuth } from "../auth.jsx";
 
 // Used for both /cars/new (create) and /cars/:id/edit (update).
 function CarFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [brands, setBrands] = useState([]);
   const [car, setCar] = useState(null);
@@ -50,6 +52,16 @@ function CarFormPage() {
     }
   }
 
+  // Only the owner may edit a car (the server checks it too).
+  if (isEdit && car && car.userId !== user.id) {
+    return (
+      <div className="container page">
+        <Message>Vous ne pouvez modifier que vos propres voitures.</Message>
+        <Link to={`/cars/${id}`} className="link-button">← Retour à la voiture</Link>
+      </div>
+    );
+  }
+
   return (
     <div className="container page">
       <Link to={isEdit ? `/cars/${id}` : "/cars"} className="link-button back">← Retour</Link>
@@ -63,7 +75,7 @@ function CarFormPage() {
       {error && <Message>{error}</Message>}
       {brands.length === 0 && !loading && !error && (
         <Message type="info">
-          Aucune marque pour l'instant. <Link to="/brands">Créez une marque</Link> pour l'associer à la voiture.
+          Aucune marque pour l'instant. Vous pouvez publier la voiture sans marque.
         </Message>
       )}
 

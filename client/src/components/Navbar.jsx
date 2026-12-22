@@ -1,9 +1,18 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth.jsx";
 
 function Navbar() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    close();
+    navigate("/");
+  }
 
   return (
     <header className="navbar">
@@ -22,8 +31,19 @@ function Navbar() {
           <NavLink to="/cars" onClick={close}>Catalogue</NavLink>
           <NavLink to="/brands" onClick={close}>Marques</NavLink>
           <NavLink to="/contact" onClick={close}>Contact</NavLink>
-          <NavLink to="/api" onClick={close}>API</NavLink>
-          <NavLink to="/cars/new" className="nav-cta" onClick={close}>+ Ajouter une voiture</NavLink>
+          {user ? (
+            <>
+              <NavLink to="/my-cars" onClick={close}>Mes voitures</NavLink>
+              <span className="nav-user">{user.name}</span>
+              <button type="button" className="link-button" onClick={handleLogout}>Déconnexion</button>
+              <NavLink to="/cars/new" className="nav-cta" onClick={close}>+ Ajouter une voiture</NavLink>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" onClick={close}>Connexion</NavLink>
+              <NavLink to="/register" className="nav-cta" onClick={close}>Créer un compte</NavLink>
+            </>
+          )}
         </nav>
       </div>
     </header>

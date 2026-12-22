@@ -6,13 +6,14 @@ import {
   getBrandById,
   updateBrand,
 } from "../controller/brandController.js";
+import { requireAdmin, requireAuth } from "../middleware/auth.js";
 
 const router = Router();
 
 router.get("/", getAllBrands);
 router.get("/:id", getBrandById);
-router.post("/", createBrand);
-router.put("/:id", updateBrand);
-router.delete("/:id", deleteBrand);
+router.post("/", requireAuth, requireAdmin, createBrand);
+router.put("/:id", requireAuth, requireAdmin, updateBrand);
+router.delete("/:id", requireAuth, requireAdmin, deleteBrand);
 
 export default router;

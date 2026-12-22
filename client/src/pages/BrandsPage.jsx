@@ -2,8 +2,11 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import Message from "../components/Message.jsx";
+import { isAdmin, useAuth } from "../auth.jsx";
 
 function BrandsPage() {
+  const { user } = useAuth();
+  const admin = isAdmin(user);
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -85,18 +88,18 @@ function BrandsPage() {
       <div className="page-head">
         <div>
           <p className="eyebrow">MARQUES</p>
-          <h1>Gérer les marques</h1>
+          <h1>{admin ? "Gérer les marques" : "Les marques"}</h1>
         </div>
       </div>
 
-      <form className="brand-form" onSubmit={handleSubmit}>
+      {admin && <form className="brand-form" onSubmit={handleSubmit}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nom de la marque (ex. Renault)" maxLength={255} required />
         <input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Pays (optionnel)" maxLength={100} />
         <button type="submit" className="btn btn-primary" disabled={!name.trim()}>
           {editingId ? "Enregistrer" : "+ Ajouter la marque"}
         </button>
         {editingId && <button type="button" className="btn btn-ghost" onClick={resetForm}>Annuler</button>}
-      </form>
+      </form>}
 
       {error && <Message onRetry={load}>{error}</Message>}
       {notice && <Message type="success">{notice}</Message>}
@@ -104,7 +107,7 @@ function BrandsPage() {
       {loading ? (
         <p className="empty">Chargement…</p>
       ) : brands.length === 0 ? (
-        <div className="empty"><h3>Aucune marque.</h3><p className="muted">Ajoutez la première avec le formulaire.</p></div>
+        <div className="empty"><h3>Aucune marque.</h3><p className="muted">{admin ? "Ajoutez la première avec le formulaire." : "Bientôt disponibles."}</p></div>
       ) : (
         <div className="brand-grid">
           {brands.map((brand) => (
@@ -117,10 +120,12 @@ function BrandsPage() {
                   {brand.carCount} voiture{brand.carCount > 1 ? "s" : ""} →
                 </Link>
               </div>
-              <div className="brand-card-actions">
-                <button type="button" className="link-button" onClick={() => startEdit(brand)}>Modifier</button>
-                <button type="button" className="link-button danger" onClick={() => handleDelete(brand)}>Supprimer</button>
-              </div>
+              {admin && (
+                <div className="brand-card-actions">
+                  <button type="button" className="link-button" onClick={() => startEdit(brand)}>Modifier</button>
+                  <button type="button" className="link-button danger" onClick={() => handleDelete(brand)}>Supprimer</button>
+                </div>
+              )}
             </article>
           ))}
         </div>

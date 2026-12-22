@@ -1,5 +1,11 @@
 import { Op } from "sequelize";
-import { Brand, Car } from "../models/index.js";
+import { Brand, Car, User } from "../models/index.js";
+
+// Every car comes with its brand and its owner's id and name (never the email or password).
+const WITH_BRAND_AND_OWNER = [Brand, { model: User, as: "owner", attributes: ["id", "name"] }];
+
+// Only the user who added a car may change or delete it.
+const isOwner = (car, user) => car.userId === user.id;
 
 // Keeps only known fields and turns empty values into null.
 const clean = (body) => {
@@ -40,9 +46,23 @@ export const getAllCars = async (request, response) => {
     }
     const cars = await Car.findAll({
       where,
-      include: Brand,
+      include: WITH_BRAND_AND_OWNER,
       order: SORTS[sort] || SORTS.newest,
       ...(limit && { limit: Number(limit), subQuery: false }),
+    });
+    return response.status(200).json(cars);
+  } catch (error) {
+    return response.status(500).json({ message: error.message });
+  }
+};
+
+// READ mine — the logged-in user's cars, newest first
+export const getMyCars = async (request, response) => {
+  try {
+    const cars = await Car.findAll({
+      where: { userId: request.user.id },
+      include: WITH_BRAND_AND_OWNER,
+      order: SORTS.newest,
     });
     return response.status(200).json(cars);
   } catch (error) {
@@ -53,7 +73,7 @@ export const getAllCars = async (request, response) => {
 // READ one
 export const getCarById = async (request, response) => {
   try {
-    const car = await Car.findByPk(request.params.id, { include: Brand });
+    const car = await Car.findByPk(request.params.id, { include: WITH_BRAND_AND_OWNER });
     if (!car) {
       return response.status(404).json({ message: "Car not found" });
     }
@@ -70,8 +90,8 @@ export const createCar = async (request, response) => {
     if (!data.model) {
       return response.status(400).json({ message: "Model is required" });
     }
-    const car = await Car.create(data);
-    const created = await Car.findByPk(car.id, { include: Brand });
+    const car = await Car.create({ ...data, userId: request.user.id });
+    const created = await Car.findByPk(car.id, { include: WITH_BRAND_AND_OWNER });
     return response.status(201).json(created);
   } catch (error) {
     return response.status(500).json({ message: error.message });
@@ -85,12 +105,15 @@ export const updateCar = async (request, response) => {
     if (!car) {
       return response.status(404).json({ message: "Car not found" });
     }
+    if (!isOwner(car, request.user)) {
+      return response.status(403).json({ message: "You can only change your own cars" });
+    }
     const data = clean(request.body);
     if (!data.model) {
       return response.status(400).json({ message: "Model is required" });
     }
     await car.update(data);
-    const updated = await Car.findByPk(car.id, { include: Brand });
+    const updated = await Car.findByPk(car.id, { include: WITH_BRAND_AND_OWNER });
     return response.status(200).json(updated);
   } catch (error) {
     return response.status(500).json({ message: error.message });
@@ -103,6 +126,9 @@ export const deleteCar = async (request, response) => {
     const car = await Car.findByPk(request.params.id);
     if (!car) {
       return response.status(404).json({ message: "Car not found" });
+    }
+    if (!isOwner(car, request.user)) {
+      return response.status(403).json({ message: "You can only delete your own cars" });
     }
     await car.destroy();
     return response.status(200).json({ message: "Car deleted successfully" });

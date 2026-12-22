@@ -110,7 +110,7 @@ function HomePage() {
 
       <section className="container section features">
         <div><span>🔍</span><h3>Recherche simple</h3><p>Filtrez par marque, prix ou année.</p></div>
-        <div><span>📸</span><h3>Photos automatiques</h3><p>Chaque modèle reçoit son image via l'API.</p></div>
+        <div><span>📸</span><h3>Photos automatiques</h3><p>Chaque voiture est présentée avec de vraies photos du modèle.</p></div>
         <div><span>⚙️</span><h3>Gestion complète</h3><p>Ajoutez, modifiez et supprimez vos annonces.</p></div>
       </section>
     </>

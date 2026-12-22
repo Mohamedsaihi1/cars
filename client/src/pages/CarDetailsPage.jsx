@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import Message from "../components/Message.jsx";
+import { useAuth } from "../auth.jsx";
 import { formatKm, formatPrice, ownImage, PLACEHOLDER, useCarPhotos } from "../utils/carImage.js";
 
 function CarDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [car, setCar] = useState(null);
   const [error, setError] = useState("");
   const [active, setActive] = useState(null);
@@ -64,6 +66,7 @@ function CarDetailsPage() {
     ["Boîte", car.transmission],
     ["Couleur", car.color],
     ["Pays de la marque", car.Brand?.country],
+    ["Vendeur", car.owner?.name],
   ].filter(([, value]) => value);
 
   return (
@@ -101,10 +104,12 @@ function CarDetailsPage() {
             ))}
           </dl>
 
-          <div className="details-actions">
-            <Link to={`/cars/${car.id}/edit`} className="btn btn-primary">Modifier</Link>
-            <button type="button" className="btn btn-danger" onClick={handleDelete}>Supprimer</button>
-          </div>
+          {user && user.id === car.userId && (
+            <div className="details-actions">
+              <Link to={`/cars/${car.id}/edit`} className="btn btn-primary">Modifier</Link>
+              <button type="button" className="btn btn-danger" onClick={handleDelete}>Supprimer</button>
+            </div>
+          )}
         </aside>
       </div>
 
